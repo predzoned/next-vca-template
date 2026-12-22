@@ -16,6 +16,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 - **ALWAYS** respond using words/terms that a complete beginner in tech can understand. Only use jargon when the topic warrants it. Keep explanations clear and concise.
 - **STRICTLY** prioritize simplicity, security, readability and maintainability.
+- **ALWAYS** follow DRY (Don't Repeat Yourself): each business rule, type, constant or doc fact lives in one place, and everything else imports or links to it. Search for an existing one before writing your own. Code that only looks alike but changes for different reasons (e.g. in two slices) is not duplication; keep it separate.
 - **ALWAYS** use the most downloaded npm libraries instead of reinventing your own, unless the library has been stale for more than 6 months or has unresolved high/critical security vulnerabilities.
 - **ALWAYS** run `pnpm audit --audit-level=high` after adding or upgrading a dependency. **NEVER** loosen the supply-chain guards in `pnpm-workspace.yaml` (`allowBuilds`, `minimumReleaseAge`, `trustPolicy`) to make an install pass; follow `SECURITY.md` instead.
 - **ALWAYS** invoke the `tactical-ddd` skill before writing or revising a spec, design doc or implementation plan, even when another skill (brainstorming, writing-plans, spec) is driving. Its proportionality table decides how much of it goes into the plan.
