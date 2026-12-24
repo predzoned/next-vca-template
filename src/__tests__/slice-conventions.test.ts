@@ -1,12 +1,16 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import {
+  listFilesRecursively,
+  readSource,
+  relativeToSrc,
+  SRC_DIR,
+} from "./source-files";
 
 // Biome can restrict what a file imports, but it cannot require an import,
 // a directive or an export name. These conventions from AGENTS.md live here instead.
 
-const SRC_DIR = fileURLToPath(new URL("..", import.meta.url));
 const FEATURES_DIR = join(SRC_DIR, "features");
 const APP_API_DIR = join(SRC_DIR, "app", "api");
 
@@ -24,28 +28,12 @@ function listSlices(): string[] {
     .map((entry) => entry.name);
 }
 
-function listFilesRecursively(dir: string): string[] {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const entryPath = join(dir, entry.name);
-    return entry.isDirectory() ? listFilesRecursively(entryPath) : [entryPath];
-  });
-}
-
 function isProductionTypeScript(filePath: string): boolean {
   return filePath.endsWith(".ts") && !filePath.includes("__tests__");
 }
 
 function existingFiles(filePaths: string[]): string[] {
   return filePaths.filter((filePath) => existsSync(filePath));
-}
-
-function readSource(filePath: string): string {
-  return readFileSync(filePath, "utf8");
-}
-
-function relativeToSrc(filePath: string): string {
-  return relative(SRC_DIR, filePath);
 }
 
 function exportedNames(source: string): string[] {

@@ -25,7 +25,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Guardrails
 
-Biome (`biome.json`) and the tests in `src/__tests__/` enforce the import graph between layers and slices, file names, identifier casing, `server-only`, the `"use server"` directive and export names. When one fails, its message states the rule. 
+Biome (`biome.json`) and the tests in `src/__tests__/` enforce the import graph between layers and slices, folder grouping, file names, identifier casing, `server-only`, the `"use server"` directive and export names. When one fails, its message states the rule. 
 
 ## Project conventions
 
@@ -64,6 +64,22 @@ src/
 ```
 
 Every folder has its own `__tests__/` next to the code it tests. Tree-wide convention tests live in `src/__tests__/`.
+
+### Grouping files in a folder
+
+Decide the grouping before creating files, not after a folder has filled up. This holds inside every layer (`domain/`, `application/`, `contracts/`, `infra/<tech>/`, `ui/`), `kernel/server/` and `app/_components/`.
+
+```
+domain/
+├── OrderId.ts        # used by both groups, so it stays at the top
+├── invoice/          # Invoice.ts, IInvoiceRepository.ts, invoice-total.ts, …
+└── delivery/         # Delivery.ts, IDeliveryRepository.ts, …
+```
+
+- Start flat. Once a folder holds more than one business concept and is filling up, give each concept its own subfolder. The hard limit is `MAX_FILES_PER_FOLDER` in `src/__tests__/folder-grouping.ts`; a subfolder that outgrows it is split the same way.
+- Once a folder has subfolders, its top level is for files that several of them share. A file only one subfolder uses moves into that subfolder.
+- Name a subfolder after the business concept (`invoice/`), never after the kind of file (`types/`, `errors/`, `hooks/`, `utils/`). Use the same name for the same concept in every layer.
+- If the concepts barely use each other, they may be separate slices; check with the `tactical-ddd` skill.
 
 ### Layer rules
 
