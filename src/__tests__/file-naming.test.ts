@@ -1,13 +1,15 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { basename, join, relative } from "node:path";
-import { fileURLToPath } from "node:url";
+import { basename } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import {
+  listProductionSources,
+  readSource,
+  relativeToSrc,
+} from "./source-files";
 
 // Biome checks that a file name is kebab-case or PascalCase, but not which one.
 // AGENTS.md ties the choice to what the file exports, so this test parses each file.
 
-const SRC_DIR = fileURLToPath(new URL("..", import.meta.url));
 const PASCAL_CASE = /^[A-Z][A-Za-z0-9]*$/;
 const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const CAMEL_CASE = /^[a-z][A-Za-z0-9]*$/;
@@ -21,23 +23,8 @@ type NamingViolation = {
   exports: string[];
 };
 
-function listSourceFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const entryPath = join(dir, entry.name);
-    return entry.isDirectory() ? listSourceFiles(entryPath) : [entryPath];
-  });
-}
-
-function isTypeScript(filePath: string): boolean {
-  return /\.tsx?$/.test(filePath);
-}
-
-function isTestFile(filePath: string): boolean {
-  return filePath.includes("__tests__");
-}
-
 function isFrameworkOrGeneratedFile(filePath: string): boolean {
-  const relativePath = relative(SRC_DIR, filePath);
+  const relativePath = relativeToSrc(filePath);
   const isNextRoutingFile =
     relativePath.startsWith("app/") &&
     !relativePath.startsWith("app/_components/");
@@ -114,24 +101,20 @@ function matchesCase(name: string, expected: ExpectedCase): boolean {
 function findNamingViolation(filePath: string): NamingViolation | null {
   const sourceFile = ts.createSourceFile(
     filePath,
-    readFileSync(filePath, "utf8"),
+    readSource(filePath),
     ts.ScriptTarget.Latest,
     true,
   );
   const exports = exportedNames(sourceFile);
   const expected = expectedCaseFor(exports);
   if (matchesCase(fileNameWithoutExtension(filePath), expected)) return null;
-  return { file: relative(SRC_DIR, filePath), expected, exports };
+  return { file: relativeToSrc(filePath), expected, exports };
 }
 
 describe("file naming", () => {
   it("uses PascalCase for a single class, type, interface or component, camelCase for a hook, kebab-case otherwise", () => {
-    const violations = listSourceFiles(SRC_DIR)
-      .filter(isTypeScript)
-      .filter(
-        (filePath) =>
-          !isTestFile(filePath) && !isFrameworkOrGeneratedFile(filePath),
-      )
+    const violations = listProductionSources()
+      .filter((filePath) => !isFrameworkOrGeneratedFile(filePath))
       .map(findNamingViolation)
       .filter((violation) => violation !== null);
 

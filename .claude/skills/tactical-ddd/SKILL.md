@@ -122,7 +122,7 @@ Write the answers into the plan before any code. This is how the user verifies t
 4. **Value objects:** which primitives hide units, ranges, or formats? Which can stay as branded IDs?
 5. **Domain events:** which past-tense facts do other parts of the system care about? Who handles each, and is that handler idempotent?
 6. **Repository methods:** named by intent. Which reads bypass the repository as projections?
-7. **Code layout:** aggregate, value objects, and repository interface in the domain folder; database implementation in `infra/`; the `application/` service orchestrates; `server.ts` wires them.
+7. **Code layout:** aggregate, value objects, and repository interface in the domain folder; database implementation in `infra/`; the `application/` service orchestrates; `server.ts` wires them. List the files per folder and group them by concept (see "Grouping files in a folder" in `AGENTS.md`).
 8. **Tests:** which invariants get a direct unit test against the aggregate, with no database?
 
 ## During implementation
