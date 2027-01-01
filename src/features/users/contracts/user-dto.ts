@@ -14,5 +14,4 @@ export const createUserInputSchema = z.object({
 export type CreateUserInput = z.infer<typeof createUserInputSchema>;
 
 export type CreateUserResult =
-  | { ok: true; user: UserDto }
-  | { ok: false; error: "duplicate-email" };
+  { ok: true; user: UserDto } | { ok: false; error: "duplicate-email" };
